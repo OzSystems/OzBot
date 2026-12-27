@@ -1,6 +1,6 @@
 // Every slash command. To add one, make a file like status.js and list it here.
 //
-// A command is { data, execute, attribute?, visibleToRole?, modal?, submit? }:
+// A command is { data, execute, attribute?, visibleToRole?, modal?, submit?, press? }:
 //   data           a SlashCommandBuilder
 //   execute        async (interaction, context) => {...}; the reply is already deferred (only the user sees it), so
 //                  answer with interaction.editReply
@@ -13,9 +13,14 @@
 //                  starts with the command's name and a colon, and comes back to submit (async (interaction, context)),
 //                  whose reply is deferred. Keep these to commands without an attribute: the database check could
 //                  take longer than Discord's three seconds.
+//   press          for a reply with buttons: async (interaction, context), when one is pressed. The button's custom id
+//                  starts with the command's name and a colon. It is already acknowledged, so change the reply with
+//                  interaction.editReply, or answer below it with interaction.followUp. Access is not checked again:
+//                  keep these to commands without an attribute.
 
 import flight from './flight.js';
 import me from './me.js';
+import notifications from './notifications.js';
 import relink from './relink.js';
 import { bug, feature } from './report.js';
 import restart from './restart.js';
@@ -23,7 +28,7 @@ import stats from './stats.js';
 import status from './status.js';
 import usage from './usage.js';
 
-const all = [bug, feature, flight, me, relink, restart, stats, status, usage];
+const all = [bug, feature, flight, me, notifications, relink, restart, stats, status, usage];
 
 // Restricted commands start hidden from everyone but server admins; visibility.js then shows them to the right people
 for (const command of all) {

@@ -12,6 +12,7 @@ directly, so members only see the commands they're allowed to use.
 | `/usage`   | How many times each command was used in the last 24 hours, 7 days and 30 days. | **Bot Admin** attribute |
 | `/relink`  | A button to link Discord to OzSystems, or refresh the connection (`/profile/discord/refresh`). Server roles update straight away. | Everyone |
 | `/me`      | Your OzSystems account: name, CID, how sites show your name, roles, the sites you use and your Discord connection. Never your email. | Everyone |
+| `/notifications` | Turn your Discord announcement pings on or off with buttons (general, OzBays, OzServer, OzPAX), and a link to the rest of your settings on the website. | Everyone |
 | `/flight`  | The 4 flights that would carry the most OzPAX passengers waiting now, from OzPAX's planner. Optional: from, to, aircraft type, longest distance. | Everyone |
 | `/stats`   | Your own controlling and flying. Hours in ADC, TMA and ENR and sessions this month, quarter and year, with your top 3 positions; flights, passengers, top route, airports, aircraft and bay this month and year. | Everyone |
 | `/feature` | Pick the project, fill in a form, and it is posted in #feature-requests tagged with the project, pinging the Lead Developer role. | Everyone |
@@ -24,6 +25,10 @@ are found by name, and the bot adds a missing project tag when it starts. The ro
 
 `/stats` reads OzServer-API (`OZSERVER_SESSIONS_TOKEN`, its `SESSIONS_TOKEN`), OzPAX (`OZPAX_BOT_TOKEN`) and OzBays
 (`OZBAYS_BOT_TOKEN`), each value set on both sides. If one can't be read, the others still show. Periods are in UTC.
+
+`/notifications` changes the same settings as the website's Notifications page, through OzSystems (`OZSYSTEMS_BOT_TOKEN`,
+the same value on both sides), which then updates the member's roles. The bot never gives or takes these roles itself:
+the role sync would undo it. Without the token, the command only links to the website.
 
 `/usage` counts each time a command ran for someone allowed to use it (for `/feature` and `/bug`, each post made), by
 the hour, in `usage.json` in the data volume, kept 31 days. Nothing about who used a command is kept.

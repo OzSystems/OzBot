@@ -132,7 +132,28 @@ async function handleModalSubmit(interaction) {
   }
 }
 
+/** A button pressed on a reply: to the press of the command whose name starts its custom id. */
+async function handleButton(interaction) {
+  const command = commands.get(interaction.customId.split(':')[0]);
+  if (!command?.press) {
+    return;
+  }
+
+  try {
+    await interaction.deferUpdate();
+    await command.press(interaction, context);
+  } catch (err) {
+    log.error(`/${command.data.name} button failed for ${interaction.user.tag} (${interaction.user.id})`, err);
+    await interaction.followUp({ content: 'Something went wrong. Try again shortly.', flags: MessageFlags.Ephemeral }).catch(() => {});
+  }
+}
+
 client.on(Events.InteractionCreate, async (interaction) => {
+  if (interaction.isButton()) {
+    await handleButton(interaction);
+    return;
+  }
+
   if (interaction.isModalSubmit()) {
     await handleModalSubmit(interaction);
     return;

@@ -37,6 +37,8 @@ export function loadConfig() {
     },
     ozsystems: {
       url: optional('OZSYSTEMS_URL', 'https://ozsystems.org').replace(/\/+$/, ''),
+      // For /notifications, with OzSystems' OZSYSTEMS_BOT_TOKEN. Without it, the command sends members to the website.
+      token: optional('OZSYSTEMS_BOT_TOKEN'),
     },
     // The forums /feature and /bug post in. Each needs a tag per project; the bot adds any that are missing when it
     // starts. pingRole is mentioned on every post (the Lead Developer role); blank for none.
