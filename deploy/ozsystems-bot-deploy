@@ -4,7 +4,7 @@
 # degrades to "still running the old code" rather than "bot offline".
 #
 # Installed to /usr/local/bin/ozsystems-bot-deploy and driven by a systemd timer every two minutes (see README).
-# Mirrors ozserver-deploy on the same host. .env and the ozsystems-bot-data volume are outside git and survive deploys.
+# .env and the ozsystems-bot-data volume are outside git and survive deploys.
 set -euo pipefail
 APP=/opt/ozsystems-bot
 CONTAINER=ozsystems-bot
