@@ -2,7 +2,7 @@
 // step with OzSystems.
 
 import { Client, Events, GatewayIntentBits, MessageFlags, Routes, Status } from 'discord.js';
-import { checkAccess } from './access.js';
+import { checkAccess, checkAccessToOpen } from './access.js';
 import { CommandAuth } from './commandAuth.js';
 import { commands } from './commands/index.js';
 import { ensureForumTags } from './forums.js';
@@ -12,6 +12,7 @@ import { Database } from './db.js';
 import { log } from './log.js';
 import { restorePresence } from './presence.js';
 import { State } from './state.js';
+import { heartbeatSender } from './statusPage.js';
 import { Usage } from './usage.js';
 import { CommandVisibility } from './visibility.js';
 
@@ -83,10 +84,13 @@ client.once(Events.ClientReady, async () => {
   config.discord.applicationId = client.application.id;
 
   restorePresence(client, state);
+  const tellStatusPage = heartbeatSender(context);
   state.heartbeat();
+  tellStatusPage();
   heartbeat = setInterval(() => {
     if (client.ws.status === Status.Ready) {
       state.heartbeat();
+      tellStatusPage();
     }
   }, HEARTBEAT_MS);
 
@@ -125,6 +129,14 @@ async function handleModalSubmit(interaction) {
 
   try {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+    const access = await checkAccess(command, interaction.user.id, db, config.ozsystems.url);
+    if (!access.allowed) {
+      log.info(`/${command.data.name} form refused for ${who}: ${access.reason}`);
+      await interaction.editReply(access.message);
+      return;
+    }
+
     await command.submit(interaction, context);
   } catch (err) {
     log.error(`/${command.data.name} form failed for ${who}`, err);
@@ -132,19 +144,34 @@ async function handleModalSubmit(interaction) {
   }
 }
 
-/** A button pressed on a reply: to the press of the command whose name starts its custom id. */
+/** A button pressed on a message: to the press of the command whose name starts its custom id. */
 async function handleButton(interaction) {
   const command = commands.get(interaction.customId.split(':')[0]);
   if (!command?.press) {
     return;
   }
 
+  // A form has to be the first answer
+  const opensForm = command.opensForm?.(interaction.customId) ?? false;
+
   try {
-    await interaction.deferUpdate();
+    if (!opensForm) {
+      await interaction.deferUpdate();
+    }
+
+    const access = await (opensForm ? checkAccessToOpen : checkAccess)(command, interaction.user.id, db, config.ozsystems.url);
+    if (!access.allowed) {
+      log.info(`/${command.data.name} button refused for ${interaction.user.tag} (${interaction.user.id}): ${access.reason}`);
+      const refusal = { content: access.message, flags: MessageFlags.Ephemeral };
+      await (opensForm ? interaction.reply(refusal) : interaction.followUp(refusal));
+      return;
+    }
+
     await command.press(interaction, context);
   } catch (err) {
     log.error(`/${command.data.name} button failed for ${interaction.user.tag} (${interaction.user.id})`, err);
-    await interaction.followUp({ content: 'Something went wrong. Try again shortly.', flags: MessageFlags.Ephemeral }).catch(() => {});
+    const reply = { content: 'Something went wrong. Try again shortly.', flags: MessageFlags.Ephemeral };
+    await (interaction.deferred || interaction.replied ? interaction.followUp(reply) : interaction.reply(reply)).catch(() => {});
   }
 }
 
@@ -177,7 +204,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     }
 
-    const access = await checkAccess(command, interaction.user.id, db, config.ozsystems.url);
+    const access = await (command.modal ? checkAccessToOpen : checkAccess)(command, interaction.user.id, db, config.ozsystems.url);
     if (!access.allowed) {
       log.info(`/${command.data.name} refused for ${who}: ${access.reason}`);
       await (interaction.deferred ? interaction.editReply(access.message) : interaction.reply({ content: access.message, flags: MessageFlags.Ephemeral }));

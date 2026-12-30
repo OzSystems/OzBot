@@ -9,10 +9,11 @@ directly, so members only see the commands they're allowed to use.
 | ---------- | -------------------------------------------------------------------------------------------- | ----------------------- |
 | `/bot-restart` | Restarts the bot. The reply changes to "Restarted" once it is back.                          | **Bot Admin** attribute |
 | `/bot-status`  | Sets the bot's Discord status (custom, or Playing/Watching/…). No text clears it. Survives restarts. | **Bot Admin** attribute |
+| `/status`  | `report` a problem, set `maintenance`, or `update` what is on the status page. Each opens a form. | **Manage OzSystem Status Page** attribute |
 | `/usage`   | How many times each command was used in the last 24 hours, 7 days and 30 days. | **Bot Admin** attribute |
 | `/relink`  | A button to link Discord to OzSystems, or refresh the connection (`/profile/discord/refresh`). Server roles update straight away. | Everyone |
 | `/me`      | Your OzSystems account: name, CID, how sites show your name, roles, the sites you use and your Discord connection. Never your email. | Everyone |
-| `/notifications` | Turn your Discord announcement pings on or off with buttons (general, OzBays, OzServer, OzPAX), and a link to the rest of your settings on the website. | Everyone |
+| `/notifications` | Turn your Discord announcement pings on or off with buttons (general, OzBays, OzServer, OzPAX, and status once it has a role), and a link to the rest of your settings on the website. | Everyone |
 | `/flight`  | The 4 flights that would carry the most OzPAX passengers waiting now, from OzPAX's planner. Optional: from, to, aircraft type, longest distance. | Everyone |
 | `/stats`   | Your own controlling and flying. Hours in ADC, TMA and ENR and sessions this month, quarter and year, with your top 3 positions; flights, passengers, top route, airports, aircraft and bay this month and year. | Everyone |
 | `/feature` | Pick the project, fill in a form, and it is posted in #feature-requests tagged with the project, pinging the Lead Developer role. | Everyone |
@@ -29,6 +30,12 @@ are found by name, and the bot adds a missing project tag when it starts. The ro
 `/notifications` changes the same settings as the website's Notifications page, through OzSystems (`OZSYSTEMS_BOT_TOKEN`,
 the same value on both sides), which then updates the member's roles. The bot never gives or takes these roles itself:
 the role sync would undo it. Without the token, the command only links to the website.
+
+`/status` puts reports on System-Status, the status page (`OZSTATUS_BOT_TOKEN`, the same value on both sides), which then tells its
+subscribers. With the same token, the bot tells the status page every minute that it is connected to Discord; three minutes
+without that and it shows as down. When its checks find an outage, the status page posts a message to staff as this bot; the
+bot answers its buttons, for members with the same attribute as `/status`. A service added to System-Status's `config/status.php` also goes in `SERVICES` in
+`src/commands/statusPage.js`.
 
 `/usage` counts each time a command ran for someone allowed to use it (for `/feature` and `/bug`, each post made), by
 the hour, in `usage.json` in the data volume, kept 31 days. Nothing about who used a command is kept.

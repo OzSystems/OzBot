@@ -32,6 +32,8 @@ services:
       OZSERVER_SESSIONS_TOKEN: ${OZSERVER_SESSIONS_TOKEN:-}
       OZBAYS_URL: ${OZBAYS_URL:-https://ozbays.org}
       OZBAYS_BOT_TOKEN: ${OZBAYS_BOT_TOKEN:-}
+      OZSTATUS_URL: ${OZSTATUS_URL:-https://status.ozsystems.org}
+      OZSTATUS_BOT_TOKEN: ${OZSTATUS_BOT_TOKEN:-}
       DB_HOST: ${DB_HOST:-}
       DB_PORT: ${DB_PORT:-3306}
       DB_DATABASE: ${DB_DATABASE:-}
