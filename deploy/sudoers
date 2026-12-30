@@ -1,0 +1,1 @@
+deploy ALL=(ubuntu) NOPASSWD: /usr/local/bin/ozsystems-bot-deploy ""

@@ -13,6 +13,7 @@ export const ANNOUNCEMENTS = {
   ozbays_updates: { label: 'OzBays', description: 'Changes to OzBays and its features.' },
   ozserver_updates: { label: 'OzServer', description: 'Changes to OzServer and its features.' },
   ozpax_updates: { label: 'OzPAX', description: 'Changes to OzPAX and its features.' },
+  status_updates: { label: 'Status', description: 'Outages and maintenance on any OzSystems service.' },
 };
 
 const settingsButton = (config) =>

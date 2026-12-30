@@ -11,6 +11,22 @@ export function attributeLabel(attribute) {
   return attribute.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+/**
+ * For a command that opens a form, which Discord only waits three seconds for: when the database takes too long, the form
+ * is opened anyway. checkAccess decides when it comes back.
+ */
+export async function checkAccessToOpen(command, discordId, db, ozsystemsUrl, waitMs = 1000) {
+  let timer;
+  const late = new Promise((resolve) => {
+    timer = setTimeout(resolve, waitMs, { allowed: true });
+  });
+  try {
+    return await Promise.race([checkAccess(command, discordId, db, ozsystemsUrl), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** @returns {Promise<{allowed: true} | {allowed: false, message: string, reason: string}>} */
 export async function checkAccess(command, discordId, db, ozsystemsUrl) {
   if (!command.attribute) {

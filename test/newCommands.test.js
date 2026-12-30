@@ -123,6 +123,11 @@ test('/flight checks its options, and explains when OzPAX has nothing or refuses
 
   assert.match(await run('flight', { options: { from: 'SYDNEY' } }), /ICAO/);
   assert.match(await run('flight', { fetch: answer(200, { ...plan, routes: [] }), options: { from: 'YBAS' } }), /Nobody is waiting.*YBAS/);
+  const tooFar = { ...plan, aircraft: { icao: 'DH8D', name: 'Dash 8 Q400', max_pax: 78 }, range_nm: 1100, too_far_nm: 1773, routes: [] };
+  assert.equal(
+    await run('flight', { fetch: answer(200, tooFar), options: { from: 'yssy', to: 'ypph', aircraft: 'dh8d' } }),
+    "YSSY to YPPH exceeds aircraft range: it's 1,773 nm, and the Dash 8 Q400 flies about 1,100 nm. Try another aircraft, or leave out the arrival.",
+  );
   assert.match(await run('flight', { fetch: answer(401) }), /aren't working/);
   assert.match(await run('flight', { fetch: answer(500) }), /couldn't plan/);
   assert.match(await run('flight', { fetch: async () => { throw new Error('timeout'); } }), /Couldn't reach OzPAX/);

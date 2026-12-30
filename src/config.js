@@ -62,6 +62,11 @@ export function loadConfig() {
       url: optional('OZBAYS_URL', 'https://ozbays.org').replace(/\/+$/, ''),
       token: optional('OZBAYS_BOT_TOKEN'),
     },
+    // System-Status, the status page: the bot's heartbeat and /status, with its OZSTATUS_BOT_TOKEN. Without the token, neither.
+    ozstatus: {
+      url: optional('OZSTATUS_URL', 'https://status.ozsystems.org').replace(/\/+$/, ''),
+      token: optional('OZSTATUS_BOT_TOKEN'),
+    },
     // OzSystems' database, read only. Without it, commands that need an attribute are refused.
     db: {
       host: optional('DB_HOST'),

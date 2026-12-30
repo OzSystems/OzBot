@@ -1,4 +1,4 @@
-# The bot on the ozserver-api VM, in /opt/ozsystems-bot.
+# The bot on the OzSystems VPS, in /opt/ozsystems-bot.
 #
 # Settings come from .env next to this file (see .env.example). Deploys replace the code and keep .env and the
 # ozsystems-bot-data volume.
@@ -32,6 +32,8 @@ services:
       OZSERVER_SESSIONS_TOKEN: ${OZSERVER_SESSIONS_TOKEN:-}
       OZBAYS_URL: ${OZBAYS_URL:-https://ozbays.org}
       OZBAYS_BOT_TOKEN: ${OZBAYS_BOT_TOKEN:-}
+      OZSTATUS_URL: ${OZSTATUS_URL:-https://status.ozsystems.org}
+      OZSTATUS_BOT_TOKEN: ${OZSTATUS_BOT_TOKEN:-}
       DB_HOST: ${DB_HOST:-}
       DB_PORT: ${DB_PORT:-3306}
       DB_DATABASE: ${DB_DATABASE:-}
@@ -43,10 +45,13 @@ services:
     volumes:
       - ozsystems-bot-data:/data
 
+    # The VPS's private network, where the database and the websites are
+    networks: [ozsystems]
+
     mem_limit: 256m
     stop_grace_period: 15s
 
-    # Without a cap, logs would eventually fill the VM's disk
+    # Without a cap, logs would eventually fill the VPS's disk
     logging:
       driver: json-file
       options:
@@ -56,3 +61,7 @@ services:
 volumes:
   ozsystems-bot-data:
     name: ozsystems-bot-data
+
+networks:
+  ozsystems:
+    external: true

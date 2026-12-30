@@ -100,6 +100,13 @@ export default {
 
     const plan = await response.json();
 
+    // Both airports given, but further apart than the aircraft can fly
+    if (plan.too_far_nm) {
+      const leg = `${plan.rerouted?.dep ?? from.toUpperCase()} to ${plan.rerouted?.arr ?? to.toUpperCase()}`;
+      await interaction.editReply(`${leg} exceeds aircraft range: it's ${n(plan.too_far_nm)} nm, and the ${plan.aircraft?.name ?? aircraft.toUpperCase()} flies about ${n(plan.range_nm)} nm. Try another aircraft, or leave out the arrival.`);
+      return;
+    }
+
     if (!plan.routes?.length) {
       await interaction.editReply(`Nobody is waiting for a flight${from ? ` at ${from.toUpperCase()}` : ''}${to ? ` to ${to.toUpperCase()}` : ''} right now. Try another airport, or leave the options out.`);
       return;
