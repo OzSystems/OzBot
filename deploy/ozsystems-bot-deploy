@@ -3,20 +3,20 @@
 # Discord, see src/healthcheck.js) within ~3 minutes, it rolls back to the previous commit and rebuilds, so a bad push
 # degrades to "still running the old code" rather than "bot offline".
 #
-# Installed to /usr/local/bin/ozsystems-bot-deploy and driven by a systemd timer every two minutes (see README).
+# Installed to /usr/local/bin/ozsystems-bot-deploy, and run as ubuntu by GitHub Actions on every push to main (see README).
 # .env and the ozsystems-bot-data volume are outside git and survive deploys.
 set -euo pipefail
 APP=/opt/ozsystems-bot
 CONTAINER=ozsystems-bot
 
 exec 9>/home/ubuntu/.ozsystems-bot-deploy.lock
-flock -n 9 || { echo "deploy already in progress; skipping"; exit 0; }
+flock -w 900 9 || { echo "another deploy is still running"; exit 1; }
 
 cd "$APP"
 git fetch --quiet origin main
 PREV=$(git rev-parse HEAD)
 NEXT=$(git rev-parse origin/main)
-[ "$PREV" = "$NEXT" ] && exit 0
+[ "$PREV" = "$NEXT" ] && { echo "${NEXT:0:7} is already live"; exit 0; }
 
 echo "deploying ${PREV:0:7} -> ${NEXT:0:7}"
 git reset --hard --quiet "$NEXT"

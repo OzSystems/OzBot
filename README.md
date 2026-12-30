@@ -125,34 +125,32 @@ A deploy replaces everything but `.env`, then runs `docker compose up -d --build
 
 ### Continuous deployment
 
-**A push to `main` is a production deploy**. `/opt/ozsystems-bot` is a checkout of
-this repo (public, so the VPS fetches it without a key), and a systemd timer runs
-[`deploy/ozsystems-bot-deploy`](deploy/ozsystems-bot-deploy) every two minutes:
+**A push to `main` is a production deploy**. GitHub Actions ([`deploy.yml`](.github/workflows/deploy.yml)) signs in to the VPS and runs
+[`deploy/ozsystems-bot-deploy`](deploy/ozsystems-bot-deploy) there. `/opt/ozsystems-bot` is a checkout of this repo (public, so the
+VPS fetches it without a key):
 
 ```
 git fetch  →  reset to origin/main  →  build image  →  up -d  →  wait for healthy
 ```
 
 The health check gates the deploy. If the new container is not connected to Discord within about three minutes, the VPS
-resets to the previous commit and rebuilds, so a bad push leaves the previous version running. `.env` and the
-`ozsystems-bot-data` volume are outside git and survive deploys.
+resets to the previous commit and rebuilds, so a bad push leaves the previous version running, and the workflow fails. `.env`
+and the `ozsystems-bot-data` volume are outside git and survive deploys.
 
-```sh
-sudo systemctl start ozsystems-bot-deploy    # deploy now rather than waiting for the timer
-journalctl -u ozsystems-bot-deploy -n 50     # what recent deploys did
-systemctl list-timers ozsystems-bot-deploy   # when it next checks
-```
+To deploy again, run the workflow from the Actions tab, or `ozsystems-bot-deploy` on the VPS.
 
-Setting it up again on a new host (once):
+The repository's secrets are `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KNOWN_HOSTS` (the VPS's SSH host key line) and `DEPLOY_KEY`. The
+key's line in `/home/deploy/.ssh/authorized_keys` starts with
+`restrict,command="sudo -u ubuntu /usr/local/bin/ozsystems-bot-deploy"`, so it can do nothing else.
+
+Setting it up again on a new host (once), with the `deploy` user from the Dashboard's `server/README.md`:
 
 ```sh
 sudo git clone https://github.com/OzSystems/OzBot.git /opt/ozsystems-bot && sudo chown -R ubuntu: /opt/ozsystems-bot
 sudo docker network create ozsystems   # if the server does not have it yet
 # put .env in /opt/ozsystems-bot (mode 600), then:
 sudo install -m 755 /opt/ozsystems-bot/deploy/ozsystems-bot-deploy /usr/local/bin/
-sudo cp /opt/ozsystems-bot/deploy/ozsystems-bot-deploy.{service,timer} /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now ozsystems-bot-deploy.timer
+sudo install -m 440 /opt/ozsystems-bot/deploy/sudoers /etc/sudoers.d/ozsystems-bot-deploy && sudo visudo -c
 ```
 
-A change to the deploy script or its units in this repo reaches the VPS only when installed again with the last three
-lines.
+A change to the deploy script in this repo reaches the VPS only when installed again with the last two lines.
